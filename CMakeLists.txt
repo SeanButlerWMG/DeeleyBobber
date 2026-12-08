@@ -23,6 +23,9 @@ add_executable(DeeleyBobber
 )
 target_link_libraries(DeeleyBobber PRIVATE threepp::threepp)
 
+target_include_directories(DeeleyBobber PRIVATE library/bobber/include)
+
+
 if (MSVC)
     target_compile_options(DeeleyBobber PRIVATE /W4 /permissive-)
     set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT DeeleyBobber)
