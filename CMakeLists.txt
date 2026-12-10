@@ -23,8 +23,9 @@ add_executable(DeeleyBobber
 )
 target_link_libraries(DeeleyBobber PRIVATE threepp::threepp)
 
-target_include_directories(DeeleyBobber PRIVATE library/bobber/include)
-
+target_include_directories(DeeleyBobber 
+        PRIVATE library/bobber/include
+        PRIVATE library/bridge/include)
 
 if (MSVC)
     target_compile_options(DeeleyBobber PRIVATE /W4 /permissive-)
