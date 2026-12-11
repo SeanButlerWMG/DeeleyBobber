@@ -41,9 +41,3 @@ canvas.animate([&] {
 This loop runs once per frame. `dt` is the time step: multiply rates by `dt` so
 motion runs at the same speed however fast the computer is.
 
-## First exercises
-
-1. **Falling cube:** give the cube a velocity, add gravity (`-9.81` m/s² in y) every frame, and update its position.
-2. **Bounce:** when the cube reaches the floor (y = 0.5), flip its vertical velocity. Then lose a little energy on each bounce.
-3. **Many bodies:** put your position/velocity data in a `struct`, keep a `std::vector` of them, and draw a sphere for each.
-4. **Integrators:** compare Euler and semi-implicit Euler with a spring. Which one gains energy?

@@ -51,6 +51,10 @@ public:
     T getY() const { return y_; }
     T getZ() const { return z_; }   
 
+    void setX(T x) { x_ = x; }
+    void setY(T y) { y_ = y; }
+    void setZ(T z) { z_ = z; }
+
     private:
         T x_, y_, z_;   
 };

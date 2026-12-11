@@ -83,37 +83,61 @@ int main() {
     //
     // give them a kick in the y direction to start with
     //
-    std::uniform_real_distribution<float> kick(10.0f, 20.0f);
+    std::uniform_real_distribution<float> kick(0.3f, 0.5f);
 
     for(const auto& particlePtr : particles) 
     {
         BOB::Vector3<float>launch(0.0f, kick(gen), 0.0f);
         std::cout << "launch: " << launch.getX() << ", " << launch.getY() << ", " << launch.getZ() << std::endl;
-        particlePtr->applyForce(1.0f/30.0f, launch);
+        particlePtr->addImpulse(launch);
+        
     }
-
-
 
     //
     // The per frame loop for threejs is a little differernt than other frameworks
     //
-    BOB::Vector3<float>gravity(0.0f, 0.1f * -9.81f *  0.5, 0.0f);
+    BOB::Vector3<float>gravity(0.0f, 0.1f * -9.81f * 0.5, 0.0f);
+
     TPP::Clock clock;
     canvas.animate([&] {
         const float dt = clock.getDelta();
         // cube->rotation.x += 0.5f * dt;
         // cube->rotation.y += 0.8f * dt;
 
+
+        //
+        // integrate the physics for each particle 
+        //
+
         for(const auto& particlePtr : particles) 
         {
-            particlePtr->applyForce(dt, gravity);
-            particlePtr->update(dt);
+            particlePtr->addForce(gravity);
+
+            particlePtr->integrateForces(dt);
+
+            particlePtr->clearForces();
         }
 
+
+        //
+        // Update the positions of the visuaals to match the particles
+        //
         BRD::UpdateBindings();
 
         renderer.render(*scene, *camera);
         
+        //
+        // Special Case to keep things near camera - fall below y=0, bounce them with some loss of energy
+        //
+        for(const auto& particlePtr : particles) 
+        {
+            if ( particlePtr->position_.getY() < 0.0f ) {
+                
+                particlePtr->position_.setY(0.0f);
+                particlePtr->velocity_.setY(particlePtr->velocity_.getY() * -0.97f);
+            }
+        }
+
     });
 
     return 0;

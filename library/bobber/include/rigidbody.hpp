@@ -16,15 +16,15 @@ namespace BOB {
         {
         }
 
-        void applyForce(float deltaTime, const BOB::Vector3<float>& force) {
-            // F = m * a => a = F / m
-            const BOB::Vector3<float> acceleration = force / mass_;
-            velocity_ += acceleration * deltaTime;
-        }
+        // void applyForce(float deltaTime, const BOB::Vector3<float>& force) {
+        //     // F = m * a => a = F / m
+        //     const BOB::Vector3<float> acceleration = force / mass_;
+        //     velocity_ += acceleration * deltaTime;
+        // }
 
-        void update(float deltaTime) {
-            position_ += (velocity_ * deltaTime);
-        }
+        // void update(float deltaTime) {
+        //     position_ += (velocity_ * deltaTime);
+        // }
 
         virtual const BOB::Vector3<float> & getPosition()  { return position_; }
         virtual const BOB::Vector3<float> & getVelocity()  { return velocity_; }
