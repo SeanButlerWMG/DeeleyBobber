@@ -9,7 +9,8 @@ namespace BOB {
 
     public:
 
-    static constexpr float MIN_MASS_ = 0.000f;
+        static constexpr float MIN_MASS_ = 0.000f;
+        // static constexpr float MIN_VEL_ = 0.001f;
         static constexpr float MAX_MASS_ = 1'000'000.0f;
         
 
@@ -19,7 +20,8 @@ namespace BOB {
         : mass_(mass)
         , inverse_mass_(1.0f / mass)
         , position_(position)
-        , velocity_(velocity) 
+        , velocity_(velocity)
+        , is_grounded_(false)
         {
         }
 
@@ -27,6 +29,12 @@ namespace BOB {
             mass_ = mass;
             inverse_mass_ = 1.0f / mass;
         }
+
+
+        float getMass() {
+            return mass_;
+       }
+
 
         // --------------------------------------------------
 
@@ -40,13 +48,13 @@ namespace BOB {
 
         BOB::Vector3<float>  resultant_force_;
 
-        void addForce(const BOB::Vector3<float>& f) {
+        void addForce(const BOB::Vector3<float>& f) 
+        {
             resultant_force_ += f;
         }
 
-        void integrateForces(float deltaTime) {
-
-            velocity_ = velocity_ * damping_;
+        void integrateForces(float deltaTime) 
+        {
             position_ += velocity_ * deltaTime;
 
             BOB::Vector3<float> tmp_acceleration_ = acceleration_ + (resultant_force_ * inverse_mass_);
@@ -70,7 +78,9 @@ namespace BOB {
         BOB::Vector3<float> position_;
         BOB::Vector3<float> velocity_;
         BOB::Vector3<float> acceleration_;
-        float damping_ = 0.99f;
+        
+
+        bool is_grounded_;
 
     private:
         float mass_;

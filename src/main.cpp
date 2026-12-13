@@ -2,6 +2,7 @@
 #include "rigidbody.hpp"
 #include "particle.hpp"
 #include "bridge.hpp"
+#include "forces.hpp"
 
 #include <iostream>
 #include <random>
@@ -37,35 +38,38 @@ int main() {
     // We will create a bunch of cubes and a bunch of particles and link them together via the bridge.
     //
 
-    std::vector<std::shared_ptr<TPP::Mesh>> cubes;
+    std::vector<std::shared_ptr<TPP::Mesh>> meshes;
+static const int P = 100;
+    for (int i = 0; i < P; ++i) {
 
-    for (int i = 0; i < 10; ++i) {
-
-        auto cube = TPP::Mesh::create(
+        auto mesh = TPP::Mesh::create(
                 TPP::SphereGeometry::create(0.0525f, 16, 16),   // size of a snooker ball
                 TPP::MeshPhongMaterial::create({{"color", TPP::Color::orange}}));
-        cubes.push_back(cube);
-        scene->add(cube);
+
+        meshes.push_back(mesh);
+        scene->add(mesh);
     }
 
     canvas.onWindowResize([&](TPP::WindowSize size) {
-        camera->aspect = size.aspect();
-        camera->updateProjectionMatrix();
-        renderer.setSize(size);
-    });
-
+            camera->aspect = size.aspect();
+            camera->updateProjectionMatrix();
+            renderer.setSize(size);
+        });
 
     //
-    // Create a bunch of particles and set an intial force on them
+    // Create a bunch of particles (for physics sim (BOB) and set an intial force on them
     //
     std::vector<std::shared_ptr<BOB::Particle>> particles;
+
+    BOB::ParticleForceRegistry particle_force_registry;
+
 
     // random float generator
     std::random_device rd;
     std::mt19937 gen(rd());
     std::uniform_real_distribution<float> dis(-1.0f, 1.0f);
     
-    for (int i = 0; i < 10; ++i) {
+    for (int i = 0; i < P; ++i) {
         auto particlePtr = std::make_shared<BOB::Particle>(0.142f,  // mass of a snooker ball
                         BOB::Vector3<float>(dis(gen), 0.0f, dis(gen)) );  // random initial
 
@@ -76,8 +80,22 @@ int main() {
     //
     // We have 10 of each, but we need to store them separately and link them via the bridge
     //
-    for ( int i = 0; i < cubes.size(); ++i) {
-        BRD::MakeMatch(particles[i], cubes[i]);
+    for ( int i = 0; i < meshes.size(); ++i) {
+        BRD::MakeMatch(particles[i], meshes[i]);
+    }
+
+
+    //
+    // For each particle lets give them some forces...
+    //
+    // one shared generator of each kind is enough - they hold no per-particle state
+    auto particle_gravity_force = std::make_shared<BOB::ParticleGravityForce>();
+    auto particle_drag_force    = std::make_shared<BOB::ParticleDragForce>(0.75f, 0.0001f);
+
+    for(const auto& particlePtr : particles) 
+    {
+        particle_force_registry.add(particlePtr, particle_gravity_force);
+        particle_force_registry.add(particlePtr, particle_drag_force);
     }
 
     //
@@ -89,32 +107,30 @@ int main() {
     {
         BOB::Vector3<float>launch(0.0f, kick(gen), 0.0f);
         std::cout << "launch: " << launch.getX() << ", " << launch.getY() << ", " << launch.getZ() << std::endl;
-        particlePtr->addImpulse(launch);
-        
+        particlePtr->addImpulse(launch);        
     }
+
+    // BOB::Vector3<float>gravity(0.0f, 0.1f * -9.81f , 0.0f);
 
     //
     // The per frame loop for threejs is a little differernt than other frameworks
     //
-    BOB::Vector3<float>gravity(0.0f, 0.1f * -9.81f * 0.5, 0.0f);
 
     TPP::Clock clock;
     canvas.animate([&] {
         const float dt = clock.getDelta();
-        // cube->rotation.x += 0.5f * dt;
-        // cube->rotation.y += 0.8f * dt;
 
 
         //
         // integrate the physics for each particle 
         //
 
+        // accumulate this frame's forces from every registered generator
+        particle_force_registry.updateForces(dt);
+
         for(const auto& particlePtr : particles) 
         {
-            particlePtr->addForce(gravity);
-
             particlePtr->integrateForces(dt);
-
             particlePtr->clearForces();
         }
 
@@ -132,9 +148,19 @@ int main() {
         for(const auto& particlePtr : particles) 
         {
             if ( particlePtr->position_.getY() < 0.0f ) {
-                
-                particlePtr->position_.setY(0.0f);
-                particlePtr->velocity_.setY(particlePtr->velocity_.getY() * -0.97f);
+
+                particlePtr->position_.setY(0.0f);                
+
+                // std::cout << "hit: " << particlePtr->position_.getX() << ", "  << particlePtr->position_.getY() << ", "  << particlePtr->position_.getZ() << " -- " << particlePtr->velocity_.length() << std::endl;
+
+                if ( fabsf(particlePtr->velocity_.getY()) < 0.51f )
+                {
+                    particlePtr->is_grounded_ = true;
+                }
+                else
+                {
+                    particlePtr->velocity_.setY(particlePtr->velocity_.getY() * -0.95f);
+                }
             }
         }
 

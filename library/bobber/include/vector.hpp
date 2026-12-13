@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cmath>
+
 namespace BOB {
 
 template <typename T>
@@ -47,6 +49,14 @@ public:
         return Vector3<T>(x_ / scalar, y_ / scalar, z_ / scalar);
     }
 
+    T length() const {
+        return std::sqrt(lengthSquared());
+    }
+
+    T lengthSquared() const {
+        return x_ * x_ + y_ * y_ + z_ * z_;
+    }
+
     T getX() const { return x_; }
     T getY() const { return y_; }
     T getZ() const { return z_; }   
@@ -54,6 +64,15 @@ public:
     void setX(T x) { x_ = x; }
     void setY(T y) { y_ = y; }
     void setZ(T z) { z_ = z; }
+
+
+    void normalise() {
+        // convert to a unit vector?
+        T len = length();
+        x_ /= len;
+        y_ /= len;
+        z_ /= len;
+    }
 
     private:
         T x_, y_, z_;   
