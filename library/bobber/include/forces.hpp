@@ -77,9 +77,9 @@ namespace BOB {
             virtual ~ParticleDragForce() = default;
 
 
-            void applyForceTo(
-                    std::shared_ptr<BOB::Particle> particle, 
-                    [[maybe_unused]] float deltaTime) override {
+            void applyForceTo( std::shared_ptr<BOB::Particle> particle, 
+                                    [[maybe_unused]] float deltaTime) override 
+            {
 
                 Vector3<float> force = particle->getVelocity();
                 float speed = force.length();

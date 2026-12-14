@@ -39,7 +39,7 @@ int main() {
     //
 
     std::vector<std::shared_ptr<TPP::Mesh>> meshes;
-static const int P = 100;
+    static const int P = 500;
     for (int i = 0; i < P; ++i) {
 
         auto mesh = TPP::Mesh::create(
@@ -67,7 +67,7 @@ static const int P = 100;
     // random float generator
     std::random_device rd;
     std::mt19937 gen(rd());
-    std::uniform_real_distribution<float> dis(-1.0f, 1.0f);
+    std::uniform_real_distribution<float> dis(-2.0f, 2.0f);
     
     for (int i = 0; i < P; ++i) {
         auto particlePtr = std::make_shared<BOB::Particle>(0.142f,  // mass of a snooker ball
@@ -90,7 +90,7 @@ static const int P = 100;
     //
     // one shared generator of each kind is enough - they hold no per-particle state
     auto particle_gravity_force = std::make_shared<BOB::ParticleGravityForce>();
-    auto particle_drag_force    = std::make_shared<BOB::ParticleDragForce>(0.75f, 0.0001f);
+    auto particle_drag_force    = std::make_shared<BOB::ParticleDragForce>(0.01f, 0.002f);
 
     for(const auto& particlePtr : particles) 
     {
@@ -101,7 +101,7 @@ static const int P = 100;
     //
     // give them a kick in the y direction to start with
     //
-    std::uniform_real_distribution<float> kick(0.3f, 0.5f);
+    std::uniform_real_distribution<float> kick(0.8f, 1.0f);
 
     for(const auto& particlePtr : particles) 
     {
@@ -110,8 +110,6 @@ static const int P = 100;
         particlePtr->addImpulse(launch);        
     }
 
-    // BOB::Vector3<float>gravity(0.0f, 0.1f * -9.81f , 0.0f);
-
     //
     // The per frame loop for threejs is a little differernt than other frameworks
     //
@@ -119,7 +117,6 @@ static const int P = 100;
     TPP::Clock clock;
     canvas.animate([&] {
         const float dt = clock.getDelta();
-
 
         //
         // integrate the physics for each particle 
@@ -135,13 +132,8 @@ static const int P = 100;
         }
 
 
-        //
-        // Update the positions of the visuaals to match the particles
-        //
-        BRD::UpdateBindings();
+        const float rest_speed  = 3.0f * 9.81f * dt;    // speed gravity can add in ~3 frames
 
-        renderer.render(*scene, *camera);
-        
         //
         // Special Case to keep things near camera - fall below y=0, bounce them with some loss of energy
         //
@@ -149,20 +141,28 @@ static const int P = 100;
         {
             if ( particlePtr->position_.getY() < 0.0f ) {
 
-                particlePtr->position_.setY(0.0f);                
-
                 // std::cout << "hit: " << particlePtr->position_.getX() << ", "  << particlePtr->position_.getY() << ", "  << particlePtr->position_.getZ() << " -- " << particlePtr->velocity_.length() << std::endl;
 
-                if ( fabsf(particlePtr->velocity_.getY()) < 0.51f )
+                particlePtr->position_.setY(0.0f);                
+
+                if ( fabsf(particlePtr->velocity_.getY()) < rest_speed )
                 {
+                    particlePtr->velocity_.setY(0.0f);                
                     particlePtr->is_grounded_ = true;
                 }
                 else
                 {
-                    particlePtr->velocity_.setY(particlePtr->velocity_.getY() * -0.95f);
+                    particlePtr->velocity_.setY(particlePtr->velocity_.getY() * -0.75f);
                 }
             }
         }
+
+
+        //
+        // Update the positions of the visuaals to match the particles
+        //
+        BRD::UpdateBindings();
+        renderer.render(*scene, *camera);
 
     });
 

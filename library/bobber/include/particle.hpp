@@ -40,6 +40,7 @@ namespace BOB {
 
         void addImpulse(const BOB::Vector3<float>& j) {
             velocity_ += j * inverse_mass_;
+            is_grounded_ = false;
         }
 
         //
@@ -55,10 +56,10 @@ namespace BOB {
 
         void integrateForces(float deltaTime) 
         {
-            position_ += velocity_ * deltaTime;
-
             BOB::Vector3<float> tmp_acceleration_ = acceleration_ + (resultant_force_ * inverse_mass_);
             velocity_ += tmp_acceleration_ * deltaTime;
+
+            position_ += velocity_ * deltaTime;
         }
 
         void clearForces() {
